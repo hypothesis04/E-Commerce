@@ -10,23 +10,33 @@ using ShopDoCongNgheCu.Api.Settings;
 var builder = WebApplication.CreateBuilder(args);
 
 // === LOAD .ENV FILE ===
-DotNetEnv.Env.Load();
+try
+{
+    DotNetEnv.Env.TraversePath().Load();
+}
+catch { }
 
-// Override configuration with ENV values
-builder.Configuration["ConnectionStrings:DefaultConnection"] = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING") ?? builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Configuration["Jwt:Key"] = Environment.GetEnvironmentVariable("JWT_KEY") ?? builder.Configuration["Jwt:Key"];
-builder.Configuration["Jwt:Issuer"] = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? builder.Configuration["Jwt:Issuer"];
-builder.Configuration["Jwt:Audience"] = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? builder.Configuration["Jwt:Audience"];
-if (Environment.GetEnvironmentVariable("JWT_ACCESS_TOKEN_MINUTES") != null) builder.Configuration["Jwt:AccessTokenMinutes"] = Environment.GetEnvironmentVariable("JWT_ACCESS_TOKEN_MINUTES");
-if (Environment.GetEnvironmentVariable("JWT_REFRESH_TOKEN_DAYS") != null) builder.Configuration["Jwt:RefreshTokenDays"] = Environment.GetEnvironmentVariable("JWT_REFRESH_TOKEN_DAYS");
+void OverrideIfPresent(string configKey, string envVarName)
+{
+    var val = Environment.GetEnvironmentVariable(envVarName);
+    if (!string.IsNullOrWhiteSpace(val) && !val.StartsWith("THAY_BANG_GIA_TRI"))
+    {
+        builder.Configuration[configKey] = val;
+    }
+}
 
-builder.Configuration["VnPay:TmnCode"] = Environment.GetEnvironmentVariable("VNPAY_TMN_CODE") ?? builder.Configuration["VnPay:TmnCode"];
-builder.Configuration["VnPay:HashSecret"] = Environment.GetEnvironmentVariable("VNPAY_HASH_SECRET") ?? builder.Configuration["VnPay:HashSecret"];
-builder.Configuration["VnPay:Url"] = Environment.GetEnvironmentVariable("VNPAY_URL") ?? builder.Configuration["VnPay:Url"];
-builder.Configuration["VnPay:ReturnUrl"] = Environment.GetEnvironmentVariable("VNPAY_RETURN_URL") ?? builder.Configuration["VnPay:ReturnUrl"];
-
-builder.Configuration["Email:GmailUser"] = Environment.GetEnvironmentVariable("GMAIL_USER") ?? builder.Configuration["Email:GmailUser"];
-builder.Configuration["Email:GmailAppPassword"] = Environment.GetEnvironmentVariable("GMAIL_APP_PASSWORD") ?? builder.Configuration["Email:GmailAppPassword"];
+OverrideIfPresent("ConnectionStrings:DefaultConnection", "DB_CONNECTION_STRING");
+OverrideIfPresent("Jwt:Key", "JWT_KEY");
+OverrideIfPresent("Jwt:Issuer", "JWT_ISSUER");
+OverrideIfPresent("Jwt:Audience", "JWT_AUDIENCE");
+OverrideIfPresent("Jwt:AccessTokenMinutes", "JWT_ACCESS_TOKEN_MINUTES");
+OverrideIfPresent("Jwt:RefreshTokenDays", "JWT_REFRESH_TOKEN_DAYS");
+OverrideIfPresent("VnPay:TmnCode", "VNPAY_TMN_CODE");
+OverrideIfPresent("VnPay:HashSecret", "VNPAY_HASH_SECRET");
+OverrideIfPresent("VnPay:Url", "VNPAY_URL");
+OverrideIfPresent("VnPay:ReturnUrl", "VNPAY_RETURN_URL");
+OverrideIfPresent("Email:GmailUser", "GMAIL_USER");
+OverrideIfPresent("Email:GmailAppPassword", "GMAIL_APP_PASSWORD");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
