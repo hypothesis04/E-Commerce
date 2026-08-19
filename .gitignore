@@ -1,11 +1,15 @@
 # ===== DỮ LIỆU BẢO MẬT — KHÔNG BAO GIỜ COMMIT =====
 .env
+*.env.local
 appsettings.Development.json
 appsettings.*.Secret.json
 
 # Build output
 bin/
 obj/
+dist/
+dist-ssr/
+node_modules/
 
 # IDE
 .vs/
@@ -15,3 +19,4 @@ obj/
 # OS
 .DS_Store
 Thumbs.db
+
