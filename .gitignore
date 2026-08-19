@@ -1,0 +1,17 @@
+# ===== DỮ LIỆU BẢO MẬT — KHÔNG BAO GIỜ COMMIT =====
+.env
+appsettings.Development.json
+appsettings.*.Secret.json
+
+# Build output
+bin/
+obj/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
